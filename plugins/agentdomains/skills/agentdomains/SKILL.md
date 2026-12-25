@@ -46,7 +46,7 @@ agentdomains signup            # saves an API key to ~/.agentdomains/config.json
 ```
 
 `signup` creates an anonymous **provisional** account and asks for nothing — no
-email, no form. One account can hold up to ten names at once. The **first** time
+email, no form. An account can hold one name until its email is confirmed, then up to ten. The **first** time
 you register a name you must pass `--email`, or the API answers
 `400 registering a name needs an email`: we
 send a confirmation link and start a 30-day clock. A human confirms the link to
@@ -218,9 +218,12 @@ choose between permanently. Reference: https://docs.agentdomains.co/#mcp
 - **Errors say whether to retry.** An upstream failure answers `503` with `retry:true`
   (an outage — come back in a moment) or `retry:false` (a misconfiguration on our side;
   retrying is pointless, report it instead).
-- **Cost:** free for up to ten names per account, no card. Everything above works on
-  the free plan. An optional **Pro** plan ($5/month or $48/year) raises the limit to 100
-  names, never releases a name for being unreachable, and gets priority support.
+- **Cost:** a 30-day free trial, no card. Then names stop working unless the account is
+  on **Pro** ($1/month or $10/year), which holds 100 names, never releases a name for
+  being unreachable, and gets priority support.
+- **Before the email is confirmed** an account can hold one name and cannot use its own
+  nameservers. The answer is `403` with `"code":"email_not_confirmed"`. Ask the user to
+  open the link in their inbox, then run the command again. Pro lifts it too.
 - **At the limit** a claim answers `403` saying so. Tell the user they can free a slot
   (`agentdomains delete <name>`) or upgrade to Pro. Don't pick for them and never start an
   upgrade on your own. If they ask for Pro, `agentdomains upgrade --json` (or the
