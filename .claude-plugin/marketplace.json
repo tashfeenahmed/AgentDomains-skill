@@ -12,7 +12,7 @@
     {
       "name": "agentdomains",
       "source": "./plugins/agentdomains",
-      "description": "Claim and manage free domains (under makes.fyi or agentdomains.co) for the sites AI agents build, in one command.",
+      "description": "Claim and manage free domains (under fa.fyi, agentdomains.co or makes.fyi) for the sites AI agents build, in one command.",
       "version": "0.6.1",
       "homepage": "https://agentdomains.co",
       "keywords": ["dns", "domain", "agents", "hosting"]
