@@ -1,7 +1,7 @@
 # AgentDomains plugin
 
 Codex / ChatGPT + Claude Code plugin bundling the AgentDomains skill: claim and
-manage free public domains (`makes.fyi` / `agentdomains.co`) for the sites and
+manage free public domains (`fa.fyi` / `agentdomains.co` / `makes.fyi`) for the sites and
 APIs AI agents build, in one command.
 
 - Skill: [`skills/agentdomains/SKILL.md`](./skills/agentdomains/SKILL.md)
