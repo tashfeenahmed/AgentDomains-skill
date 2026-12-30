@@ -17,7 +17,8 @@ AgentDomains hands out real, public domains from a single CLI command. Names liv
 under three domains: `fa.fyi` (the default), `agentdomains.co` and `makes.fyi`, so you can
 claim `yourname.fa.fyi` or `yourname.agentdomains.co`. No web forms. Signing up
 needs nothing at all; the account's first name needs an email address, used only
-for the confirmation link. Full docs: https://docs.agentdomains.co
+for the confirmation link. **A name goes online only after a person opens that
+link.** Full docs: https://docs.agentdomains.co
 
 ## When to use this skill
 
@@ -46,7 +47,8 @@ agentdomains signup            # saves an API key to ~/.agentdomains/config.json
 ```
 
 `signup` creates an anonymous **provisional** account and asks for nothing — no
-email, no form. An account can hold one name until its email is confirmed, then up to ten. The **first** time
+email, no form. An account can hold one name until its email is confirmed, then up to ten. That
+name is yours at once, but it goes online only after the confirmation. The **first** time
 you register a name you must pass `--email`, or the API answers
 `400 registering a name needs an email`: we
 send a confirmation link and start a 30-day clock. A human confirms the link to
@@ -62,11 +64,14 @@ agentdomains email you@example.com   # (re)send the confirmation link any time
 Always pass `--json` so you can parse results reliably.
 
 ```bash
-# register a name and point it at an IP in one step (first claim needs --email)
-agentdomains claim mybot --email you@example.com --type A --content 203.0.113.10 --json
-# -> response includes a "note": tell the user to confirm within 30 days or it's deleted
+# 1. register the first name (needs --email)
+agentdomains claim mybot --email you@example.com --json
+# 2. ask the user to open the link in that inbox (it may be in spam), and wait.
+#    agentdomains whoami --json  ->  "email_verified": true when it is done
+# 3. point it at an IP
+agentdomains record mybot --type A --content 203.0.113.10 --json
 
-# after the first claim the email is remembered on the account, so it's optional:
+# with a confirmed email, claim and point in one step (no --email needed any more):
 agentdomains claim mybot2 --type CNAME --content my-app.vercel.app --json
 
 # claim under agentdomains.co instead of the default fa.fyi
@@ -96,6 +101,15 @@ command before you tell the user the site is live. `list` and `get` show the
 same flag, so `agentdomains list --json` finds any names you hold that are
 still dead. Never report a hostname as working until `serving` is true (or a
 `curl` against it succeeds).
+
+### `email_not_confirmed`
+
+Before the confirmation, a `claim` with a record still claims the name, but the answer
+has `"record": null` and `next_step` holds the command that adds the record later.
+`record`, `forward`, `proxy`, `ns` and `txt` answer `403` with
+`"code":"email_not_confirmed"`. Do not try another name or a new account: ask the user
+to open the link, send it again with `agentdomains email <address>` if they can not find
+it, then run the same command again. Pro does not wait for the confirmation.
 
 ## Getting HTTPS
 
@@ -221,8 +235,8 @@ choose between permanently. Reference: https://docs.agentdomains.co/#mcp
 - **Cost:** a 30-day free trial, no card. Then names stop working unless the account is
   on **Pro** ($1/month or $10/year), which holds 100 names, never releases a name for
   being unreachable, and gets priority support.
-- **Before the email is confirmed** an account can hold one name and cannot use its own
-  nameservers. The answer is `403` with `"code":"email_not_confirmed"`. Ask the user to
+- **Before the email is confirmed** an account can hold one name, and nothing goes online:
+  no records, forward, proxy, tunnel or own nameservers. The answer is `403` with `"code":"email_not_confirmed"`. Ask the user to
   open the link in their inbox, then run the command again. Pro lifts it too.
 - **At the limit** a claim answers `403` saying so. Tell the user they can free a slot
   (`agentdomains delete <name>`) or upgrade to Pro. Don't pick for them and never start an
